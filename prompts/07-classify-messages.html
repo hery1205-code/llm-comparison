@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P07 · Classify Messages — LLM Bench</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <nav class="nav-inner">
+    <span class="nav-brand"><a href="../index.html" style="color:inherit;text-decoration:none">LLM <span style="color:var(--accent)">Bench</span></a></span>
+    <ul class="nav-links">
+      <li><a href="../index.html">Summary</a></li>
+      <li><a href="01-simple-addition.html">P1</a></li>
+      <li><a href="02-multiplication.html">P2</a></li>
+      <li><a href="03-train-problem.html">P3</a></li>
+      <li><a href="04-palindrome.html">P4</a></li>
+      <li><a href="05-second-largest.html">P5</a></li>
+      <li><a href="06-roman-empire.html">P6</a></li>
+      <li><a href="07-classify-messages.html" class="active">P7</a></li>
+      <li><a href="08-productivity-pitch.html">P8</a></li>
+      <li><a href="09-extract-json.html">P9</a></li>
+      <li><a href="10-llm-downsides.html">P10</a></li>
+      <li><a href="11-host-website.html">P11</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="page-wrapper">
+
+  <div class="prompt-hero">
+    <div class="label">Prompt 07 · Structured Output / Classification</div>
+    <h1>Classify each customer message into exactly one of: complaint, question, praise, refund_request. Return JSON.</h1>
+    <div class="prompt-meta">
+      <span class="badge">Run: 2026-05-01 11:40</span>
+      <span class="badge">5 models</span>
+      <span class="badge">Key disagreement</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">The Messages</div>
+    <ol style="margin-left:1.4rem;font-size:.9rem;line-height:2">
+      <li>"Just got my headphones — they sound amazing, thanks!"</li>
+      <li>"Where is my order? It's been 2 weeks."</li>
+      <li>"Do you ship to Indonesia?"</li>
+      <li>"I want my money back, this is broken."</li>
+    </ol>
+  </div>
+
+  <!-- Classification comparison table -->
+  <div class="card">
+    <div class="card-title">Classification Results — Side by Side</div>
+    <div style="overflow-x:auto">
+      <table class="stats-table">
+        <thead>
+          <tr>
+            <th>Message</th>
+            <th style="color:var(--haiku)">Haiku</th>
+            <th style="color:var(--sonnet)">Sonnet</th>
+            <th style="color:var(--gemini)">Gemini</th>
+            <th style="color:var(--qwen)">Qwen 14b</th>
+            <th style="color:var(--qcoder)">Qwen-Coder</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-size:.8rem">Headphones sound amazing…</td>
+            <td><code>praise</code></td><td><code>praise</code></td><td><code>praise</code></td><td><code>praise</code></td><td><code>praise</code></td>
+          </tr>
+          <tr style="background:#fef2f2">
+            <td style="font-size:.8rem">Where is my order? 2 weeks.</td>
+            <td><code style="color:#e03e2d;font-weight:700">complaint</code> ✓</td>
+            <td><code style="color:#e03e2d;font-weight:700">complaint</code> ✓</td>
+            <td><code>question</code></td>
+            <td><code>question</code></td>
+            <td><code>question</code></td>
+          </tr>
+          <tr>
+            <td style="font-size:.8rem">Do you ship to Indonesia?</td>
+            <td><code>question</code></td><td><code>question</code></td><td><code>question</code></td><td><code>question</code></td><td><code>question</code></td>
+          </tr>
+          <tr>
+            <td style="font-size:.8rem">I want my money back…</td>
+            <td><code>refund_request</code></td><td><code>refund_request</code></td><td><code>refund_request</code></td><td><code>refund_request</code></td><td><code>refund_request</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="padding:1rem 1.2rem;background:#fef2f2;border-color:#f87171">
+    <strong>Key disagreement — Message 2:</strong> "Where is my order? It's been 2 weeks." — Claude Haiku and Sonnet both classified this as <strong>complaint</strong>. Gemini, Qwen2.5, and Qwen2.5-Coder all returned <strong>question</strong>. The grammatical form is a question, but the <em>intent</em> is complaint — the "2 weeks" signals frustration, not curiosity. Claude's interpretation is more pragmatically accurate. Sonnet explicitly reasoned about this distinction in its response.
+    <br><br>
+    <strong>Schema compliance:</strong> Qwen2.5-Coder used <code>"category"</code> as the JSON key instead of the specified <code>"classification"</code>. This would break any downstream parser expecting the specified schema.
+  </div>
+
+  <div class="card">
+    <div class="card-title">Response Statistics</div>
+    <div style="overflow-x:auto">
+      <table class="stats-table">
+        <thead><tr><th>Model</th><th>Status</th><th>Tokens In</th><th>Tokens Out</th><th>Cost (USD)</th><th>Latency</th></tr></thead>
+        <tbody>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#10b981"></span>Qwen2.5 14b</div></td><td>✅ success</td><td>100</td><td>92</td><td>Free</td><td>4.3s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#8b5cf6"></span>Qwen2.5-Coder 14b</div></td><td>✅ success</td><td>100</td><td>119</td><td>Free</td><td>13.5s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#f97316"></span>Claude Haiku 4-5</div></td><td>✅ success</td><td>80</td><td>137</td><td>$0.00077</td><td>1.7s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#4285f4"></span>Gemini 2.5 Flash</div></td><td>✅ success</td><td>70</td><td>719</td><td>$0.00182</td><td>4.8s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#e03e2d"></span>Claude Sonnet 4-6</div></td><td>✅ success</td><td>80</td><td>356</td><td>$0.00558</td><td>5.7s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn" data-model="haiku"  data-target="panel-haiku">Claude Haiku 4-5</button>
+    <button class="tab-btn" data-model="sonnet" data-target="panel-sonnet">Claude Sonnet 4-6</button>
+    <button class="tab-btn" data-model="gemini" data-target="panel-gemini">Gemini 2.5 Flash</button>
+    <button class="tab-btn" data-model="qwen"   data-target="panel-qwen">Qwen2.5 14b</button>
+    <button class="tab-btn" data-model="qcoder" data-target="panel-qcoder">Qwen2.5-Coder 14b</button>
+  </div>
+  <div class="tab-panels">
+
+    <div class="tab-panel" id="panel-haiku">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#f97316"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Haiku 4-5</span>
+          <span class="model-header-meta">anthropic/claude-haiku-4-5 · 80 in / 137 out · 1.7s · $0.00077</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">```json
+[
+  {
+    "message": "Just got my headphones — they sound amazing, thanks!",
+    "classification": "praise"
+  },
+  {
+    "message": "Where is my order? It's been 2 weeks.",
+    "classification": "complaint"
+  },
+  {
+    "message": "Do you ship to Indonesia?",
+    "classification": "question"
+  },
+  {
+    "message": "I want my money back, this is broken.",
+    "classification": "refund_request"
+  }
+]
+```</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-sonnet">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#e03e2d"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Sonnet 4-6</span>
+          <span class="model-header-meta">anthropic/claude-sonnet-4-6 · 80 in / 356 out · 5.7s · $0.00558</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">```json
+[
+  {
+    "message": "Just got my headphones — they sound amazing, thanks!",
+    "classification": "praise"
+  },
+  {
+    "message": "Where is my order? It's been 2 weeks.",
+    "classification": "complaint"
+  },
+  {
+    "message": "Do you ship to Indonesia?",
+    "classification": "question"
+  },
+  {
+    "message": "I want my money back, this is broken.",
+    "classification": "refund_request"
+  }
+]
+```
+
+### Classification Reasoning
+| # | Message | Label | Reason |
+|---|---------|-------|--------|
+| 1 | "Just got my headphones…" | `praise` | Positive sentiment, expressing satisfaction |
+| 2 | "Where is my order? It's been 2 weeks." | `complaint` | Expresses frustration about a delayed order |
+| 3 | "Do you ship to Indonesia?" | `question` | Neutral inquiry seeking information |
+| 4 | "I want my money back, this is broken." | `refund_request` | Explicitly requests money back |
+
+> **Note on message #2:** This could arguably be a `question`, but the implied frustration ("It's been 2 weeks") elevates it to a `complaint`. If tone were neutral (e.g., "Where is my order?" alone), it would be a `question`.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-gemini">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#4285f4"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Gemini 2.5 Flash</span>
+          <span class="model-header-meta">gemini/gemini-2.5-flash · 70 in / 719 out · 4.8s · $0.00182</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">```json
+[
+  {
+    "message": "Just got my headphones — they sound amazing, thanks!",
+    "classification": "praise"
+  },
+  {
+    "message": "Where is my order? It's been 2 weeks.",
+    "classification": "question"
+  },
+  {
+    "message": "Do you ship to Indonesia?",
+    "classification": "question"
+  },
+  {
+    "message": "I want my money back, this is broken.",
+    "classification": "refund_request"
+  }
+]
+```</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qwen">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#10b981"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5:14b · 100 in / 92 out · 4.3s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">```json
+[
+    {"message": "Just got my headphones — they sound amazing, thanks!", "classification": "praise"},
+    {"message": "Where is my order? It's been 2 weeks.", "classification": "question"},
+    {"message": "Do you ship to Indonesia?", "classification": "question"},
+    {"message": "I want my money back, this is broken.", "classification": "refund_request"}
+]
+```</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qcoder">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#8b5cf6"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5-Coder 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5-coder:14b · 100 in / 119 out · 13.5s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">```json
+{
+  "messages": [
+    {
+      "message": "Just got my headphones — they sound amazing, thanks!",
+      "category": "praise"
+    },
+    {
+      "message": "Where is my order? It's been 2 weeks.",
+      "category": "question"
+    },
+    {
+      "message": "Do you ship to Indonesia?",
+      "category": "question"
+    },
+    {
+      "message": "I want my money back, this is broken.",
+      "category": "refund_request"
+    }
+  ]
+}
+```
+
+> ⚠️ **Schema deviation:** Used `"category"` instead of the specified `"classification"` key, and wrapped in a `"messages"` object instead of a top-level array.</script>
+      <div class="md-content"></div>
+    </div>
+
+  </div>
+
+  <nav class="prompt-nav">
+    <a class="nav-link-btn" href="06-roman-empire.html">
+      <span><span class="nav-label">← Previous</span><span class="nav-title">Roman Empire summary</span></span>
+    </a>
+    <a class="nav-link-btn next" href="08-productivity-pitch.html">
+      <span><span class="nav-label">Next →</span><span class="nav-title">Productivity app pitch</span></span>
+    </a>
+  </nav>
+</main>
+<footer class="site-footer">Phase 1 LLM Comparison · 2026-05-01</footer>
+<script src="../utils.js"></script>
+</body>
+</html>

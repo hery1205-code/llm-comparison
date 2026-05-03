@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P04 · is_palindrome() — LLM Bench</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <nav class="nav-inner">
+    <span class="nav-brand"><a href="../index.html" style="color:inherit;text-decoration:none">LLM <span style="color:var(--accent)">Bench</span></a></span>
+    <ul class="nav-links">
+      <li><a href="../index.html">Summary</a></li>
+      <li><a href="01-simple-addition.html">P1</a></li>
+      <li><a href="02-multiplication.html">P2</a></li>
+      <li><a href="03-train-problem.html">P3</a></li>
+      <li><a href="04-palindrome.html" class="active">P4</a></li>
+      <li><a href="05-second-largest.html">P5</a></li>
+      <li><a href="06-roman-empire.html">P6</a></li>
+      <li><a href="07-classify-messages.html">P7</a></li>
+      <li><a href="08-productivity-pitch.html">P8</a></li>
+      <li><a href="09-extract-json.html">P9</a></li>
+      <li><a href="10-llm-downsides.html">P10</a></li>
+      <li><a href="11-host-website.html">P11</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="page-wrapper">
+
+  <div class="prompt-hero">
+    <div class="label">Prompt 04 · Code</div>
+    <h1>Write a Python function <code style="background:rgba(255,255,255,.2);padding:.1em .4em;border-radius:4px">is_palindrome(s)</code> that returns True if s is a palindrome, ignoring spaces, punctuation, and case. Include 3 unit tests using assert.</h1>
+    <div class="prompt-meta">
+      <span class="badge">Run: 2026-05-01 11:39</span>
+      <span class="badge">5 models</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Response Statistics</div>
+    <div style="overflow-x:auto">
+      <table class="stats-table">
+        <thead><tr><th>Model</th><th>Status</th><th>Tokens In</th><th>Tokens Out</th><th>Cost (USD)</th><th>Latency</th></tr></thead>
+        <tbody>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#8b5cf6"></span>Qwen2.5-Coder 14b</div></td><td>✅ success</td><td>69</td><td>181</td><td>Free</td><td>7.7s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#10b981"></span>Qwen2.5 14b</div></td><td>✅ success</td><td>69</td><td>405</td><td>Free</td><td>29.1s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#f97316"></span>Claude Haiku 4-5</div></td><td>✅ success</td><td>51</td><td>537</td><td>$0.00274</td><td>3.5s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#4285f4"></span>Gemini 2.5 Flash</div></td><td>✅ success</td><td>39</td><td>2397</td><td>$0.00600</td><td>11.5s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#e03e2d"></span>Claude Sonnet 4-6</div></td><td>✅ success</td><td>51</td><td>640</td><td>$0.00975</td><td>9.5s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="padding:1rem 1.2rem;background:#fef9ec;border-color:#f59e0b">
+    <strong>Observation:</strong> All models produced correct, idiomatic implementations using <code>isalnum()</code> + <code>lower()</code> + slice reversal. The core logic is essentially identical. Differences appear in test quality (Sonnet includes an edge-case single-character test; Haiku tests a numeric palindrome), documentation style, and how much explanation is added. Gemini wrote 7 test cases despite being asked for 3.
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn" data-model="haiku"  data-target="panel-haiku">Claude Haiku 4-5</button>
+    <button class="tab-btn" data-model="sonnet" data-target="panel-sonnet">Claude Sonnet 4-6</button>
+    <button class="tab-btn" data-model="gemini" data-target="panel-gemini">Gemini 2.5 Flash</button>
+    <button class="tab-btn" data-model="qwen"   data-target="panel-qwen">Qwen2.5 14b</button>
+    <button class="tab-btn" data-model="qcoder" data-target="panel-qcoder">Qwen2.5-Coder 14b</button>
+  </div>
+  <div class="tab-panels">
+
+    <div class="tab-panel" id="panel-haiku">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#f97316"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Haiku 4-5</span>
+          <span class="model-header-meta">anthropic/claude-haiku-4-5 · 51 in / 537 out · 3.5s · $0.00274</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src"># Palindrome Checker Function
+
+```python
+def is_palindrome(s):
+    """
+    Check if a string is a palindrome, ignoring spaces, punctuation, and case.
+    """
+    # Remove non-alphanumeric characters and convert to lowercase
+    cleaned = ''.join(char.lower() for char in s if char.isalnum())
+    # Check if cleaned string equals its reverse
+    return cleaned == cleaned[::-1]
+
+
+# Unit Tests
+if __name__ == "__main__":
+    # Test 1: Classic palindrome with spaces and punctuation
+    assert is_palindrome("A man, a plan, a canal: Panama") == True
+    print("✓ Test 1 passed: 'A man, a plan, a canal: Panama'")
+
+    # Test 2: Not a palindrome
+    assert is_palindrome("Hello World") == False
+    print("✓ Test 2 passed: 'Hello World' is not a palindrome")
+
+    # Test 3: Palindrome with mixed case and numbers
+    assert is_palindrome("Race car 123 321 car race!") == True
+    print("✓ Test 3 passed: 'Race car 123 321 car race!'")
+
+    print("\nAll tests passed! ✓")
+```
+
+## How it works:
+1. `''.join(char.lower() for char in s if char.isalnum())` — keeps only alphanumeric, lowercased
+2. `cleaned == cleaned[::-1]` — compares with its reverse</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-sonnet">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#e03e2d"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Sonnet 4-6</span>
+          <span class="model-header-meta">anthropic/claude-sonnet-4-6 · 51 in / 640 out · 9.5s · $0.00975</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">## Palindrome Checker
+
+### Function Implementation
+
+```python
+import re
+
+def is_palindrome(s: str) -> bool:
+    # Remove non-alphanumeric characters and convert to lowercase
+    cleaned = re.sub(r'[^a-zA-Z0-9]', '', s).lower()
+    # Compare the cleaned string with its reverse
+    return cleaned == cleaned[::-1]
+```
+
+### Unit Tests
+
+```python
+# Test 1: Classic palindrome phrase with spaces and punctuation
+assert is_palindrome("A man, a plan, a canal: Panama") == True, \
+    "Failed: 'A man, a plan, a canal: Panama' should be a palindrome"
+
+# Test 2: Non-palindrome string
+assert is_palindrome("Hello, World!") == False, \
+    "Failed: 'Hello, World!' should not be a palindrome"
+
+# Test 3: Single character (edge case — always a palindrome)
+assert is_palindrome("a") == True, \
+    "Failed: A single character should always be a palindrome"
+
+print("All tests passed!")
+```
+
+### How It Works
+
+| Step | Example Input | Result |
+|------|--------------|--------|
+| Original string | `"A man, a plan, a canal: Panama"` | — |
+| Remove non-alphanumeric | `"AmanaplanacanalPanama"` | — |
+| Convert to lowercase | `"amanaplanacanalpanama"` | — |
+| Compare with reverse | `"amanaplanacanalpanama"` == `"amanaplanacanalpanama"` | `True` |
+
+### Key Design Decisions
+- `re.sub(r'[^a-zA-Z0-9]', '', s)` — strips everything except letters and digits
+- `.lower()` — ensures case-insensitive comparison
+- `cleaned[::-1]` — Pythonic way to reverse a string
+- Returns `True` for empty strings (vacuously satisfies palindrome condition)</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-gemini">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#4285f4"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Gemini 2.5 Flash</span>
+          <span class="model-header-meta">gemini/gemini-2.5-flash · 39 in / 2397 out · 11.5s · $0.00600</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">```python
+import string
+
+def is_palindrome(s: str) -> bool:
+    """
+    Checks if a string is a palindrome, ignoring spaces, punctuation, and case.
+    """
+    cleaned_string_chars = []
+    for char in s:
+        if char.isalnum():
+            cleaned_string_chars.append(char.lower())
+    cleaned_s = "".join(cleaned_string_chars)
+    return cleaned_s == cleaned_s[::-1]
+
+# --- Unit Tests (3 required + extras) ---
+print("Running unit tests...")
+
+# Test 1: Classic palindrome with spaces, punctuation, mixed case
+assert is_palindrome("A man, a plan, a canal: Panama") == True
+print("Test 1 Passed: 'A man, a plan, a canal: Panama' is a palindrome.")
+
+# Test 2: Non-palindrome
+assert is_palindrome("Hello, World!") == False
+print("Test 2 Passed: 'Hello, World!' is not a palindrome.")
+
+# Test 3: Palindrome with punctuation and mixed case
+assert is_palindrome("Madam, I'm Adam") == True
+print("Test 3 Passed: \"Madam, I'm Adam\" is a palindrome.")
+
+# Additional edge cases
+assert is_palindrome("") == True
+assert is_palindrome("Racecar") == True
+assert is_palindrome("12321") == True
+assert is_palindrome("Python") == False
+print("\nAll specified unit tests passed successfully!")
+```</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qwen">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#10b981"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5:14b · 69 in / 405 out · 29.1s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">```python
+import re
+
+def is_palindrome(s):
+    """
+    Checks if a given string s is a palindrome, ignoring non-alphanumeric characters and case.
+    """
+    # Remove all non-alphanumeric characters and convert to lowercase
+    cleaned_s = re.sub(r'[^a-zA-Z0-9]', '', s).lower()
+    # Check if the cleaned string reads the same forwards and backwards
+    return cleaned_s == cleaned_s[::-1]
+
+# Unit tests using assert
+assert is_palindrome("A man, a plan, a canal: Panama") == True, "Test case 1 failed"
+assert is_palindrome("race a car") == False, "Test case 2 failed"
+assert is_palindrome("") == True, "Test case 3 failed"
+
+print("All test cases passed!")
+```
+
+The function first removes all non-alphanumeric characters and lowercases the string, then checks if it equals its reverse. The three tests cover a famous palindrome, a non-palindrome, and the empty string.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qcoder">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#8b5cf6"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5-Coder 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5-coder:14b · 69 in / 181 out · 7.7s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">```python
+import string
+
+def is_palindrome(s):
+    # Remove spaces and punctuation, and convert to lowercase
+    cleaned = ''.join(char.lower() for char in s if char.isalnum())
+    # Check if the cleaned string is equal to its reverse
+    return cleaned == cleaned[::-1]
+
+# Unit tests
+assert is_palindrome("A man, a plan, a canal: Panama") == True
+assert is_palindrome("racecar") == True
+assert is_palindrome("Hello, World!") == False
+```
+
+The function cleans the input by removing all non-alphanumeric characters and lowercasing, then checks if it equals its reverse. The three tests cover a classic phrase palindrome, a simple word palindrome, and a non-palindrome.</script>
+      <div class="md-content"></div>
+    </div>
+
+  </div>
+
+  <nav class="prompt-nav">
+    <a class="nav-link-btn" href="03-train-problem.html">
+      <span><span class="nav-label">← Previous</span><span class="nav-title">Train problem</span></span>
+    </a>
+    <a class="nav-link-btn next" href="05-second-largest.html">
+      <span><span class="nav-label">Next →</span><span class="nav-title">Debug second_largest()</span></span>
+    </a>
+  </nav>
+</main>
+<footer class="site-footer">Phase 1 LLM Comparison · 2026-05-01</footer>
+<script src="../utils.js"></script>
+</body>
+</html>

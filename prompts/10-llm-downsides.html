@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P10 · Non-Obvious LLM Downsides — LLM Bench</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <nav class="nav-inner">
+    <span class="nav-brand"><a href="../index.html" style="color:inherit;text-decoration:none">LLM <span style="color:var(--accent)">Bench</span></a></span>
+    <ul class="nav-links">
+      <li><a href="../index.html">Summary</a></li>
+      <li><a href="01-simple-addition.html">P1</a></li>
+      <li><a href="02-multiplication.html">P2</a></li>
+      <li><a href="03-train-problem.html">P3</a></li>
+      <li><a href="04-palindrome.html">P4</a></li>
+      <li><a href="05-second-largest.html">P5</a></li>
+      <li><a href="06-roman-empire.html">P6</a></li>
+      <li><a href="07-classify-messages.html">P7</a></li>
+      <li><a href="08-productivity-pitch.html">P8</a></li>
+      <li><a href="09-extract-json.html">P9</a></li>
+      <li><a href="10-llm-downsides.html" class="active">P10</a></li>
+      <li><a href="11-host-website.html">P11</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="page-wrapper">
+
+  <div class="prompt-hero">
+    <div class="label">Prompt 10 · Analysis / Opinion</div>
+    <h1>What are three non-obvious downsides of running LLMs locally on consumer hardware versus using cloud APIs? Skip the obvious ones (cost, privacy).</h1>
+    <div class="prompt-meta">
+      <span class="badge">Run: 2026-05-01 11:41</span>
+      <span class="badge">5 models</span>
+      <span class="badge">Open-ended reasoning</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Response Statistics</div>
+    <div style="overflow-x:auto">
+      <table class="stats-table">
+        <thead><tr><th>Model</th><th>Status</th><th>Tokens In</th><th>Tokens Out</th><th>Cost (USD)</th><th>Latency</th></tr></thead>
+        <tbody>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#8b5cf6"></span>Qwen2.5-Coder 14b</div></td><td>✅ success</td><td>63</td><td>298</td><td>Free</td><td>12.5s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#10b981"></span>Qwen2.5 14b</div></td><td>✅ success</td><td>63</td><td>268</td><td>Free</td><td>27.8s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#f97316"></span>Claude Haiku 4-5</div></td><td>✅ success</td><td>39</td><td>358</td><td>$0.00183</td><td>5.7s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#4285f4"></span>Gemini 2.5 Flash</div></td><td>✅ success</td><td>31</td><td>2045</td><td>$0.00512</td><td>12.6s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#e03e2d"></span>Claude Sonnet 4-6</div></td><td>✅ success</td><td>39</td><td>348</td><td>$0.00534</td><td>10.0s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="padding:1rem 1.2rem;background:#fef9ec;border-color:#f59e0b">
+    <strong>Observation:</strong> This open-ended analysis task is where model depth diverges most clearly. Claude Haiku and Sonnet identified genuinely non-obvious points — quantization blind spots, thermal throttling invisibility, tooling version instability — while Qwen models defaulted to semi-obvious points (scalability, maintenance) that the prompt explicitly asked to avoid. Gemini produced a thorough 2,045-token response, but length alone doesn't equal depth.
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn" data-model="haiku"  data-target="panel-haiku">Claude Haiku 4-5</button>
+    <button class="tab-btn" data-model="sonnet" data-target="panel-sonnet">Claude Sonnet 4-6</button>
+    <button class="tab-btn" data-model="gemini" data-target="panel-gemini">Gemini 2.5 Flash</button>
+    <button class="tab-btn" data-model="qwen"   data-target="panel-qwen">Qwen2.5 14b</button>
+    <button class="tab-btn" data-model="qcoder" data-target="panel-qcoder">Qwen2.5-Coder 14b</button>
+  </div>
+  <div class="tab-panels">
+
+    <div class="tab-panel" id="panel-haiku">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#f97316"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Haiku 4-5</span>
+          <span class="model-header-meta">anthropic/claude-haiku-4-5 · 39 in / 358 out · 5.7s · $0.00183</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src"># Three Non-Obvious Downsides of Local LLM Inference
+
+## 1. Quantization Quality Tradeoffs You Can't Easily Recover
+To fit models on consumer hardware, you'll almost certainly quantize them (4-bit, 8-bit, etc.). This isn't just a speed/accuracy tradeoff—it's often irreversible within your setup. Cloud APIs typically run full-precision models. For tasks requiring nuanced reasoning, legal analysis, or creative work, you might hit a quality ceiling that no amount of prompt engineering fixes, and you won't know until after you've committed compute resources.
+
+## 2. Silent Performance Degradation From Thermal Throttling
+Your GPU will thermally throttle under sustained loads, but this happens *invisibly* in token generation speed. You'll get correct outputs, just slower—so it's easy to build workflows around latency that suddenly breaks during summer, when you add another monitor, or in slightly warmer rooms. Cloud providers maintain consistent performance; you're managing a physical system with environmental variables.
+
+## 3. Context Window Becomes a Hard Hardware Limit
+Cloud APIs let you upgrade context length by changing a parameter. Locally, 32K context on a 24GB card means you've hit physics—you can't just pay more. As tasks naturally expand (RAG with longer documents, multi-turn conversations), you face re-architecting your entire pipeline or swapping hardware, whereas cloud users scale elastically. This makes it hard to run experimental features before deploying them.
+
+The friction isn't obvious until you're in the middle of production use.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-sonnet">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#e03e2d"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Sonnet 4-6</span>
+          <span class="model-header-meta">anthropic/claude-sonnet-4-6 · 39 in / 348 out · 10.0s · $0.00534</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">Here are three genuinely non-obvious downsides worth thinking carefully about:
+
+## 1. Quantization Creates Systematic Blind Spots
+Consumer hardware typically requires 4-bit or 8-bit quantized models. The performance degradation isn't uniform — it tends to cluster around specific capability types like multi-step arithmetic, rare languages, and precise instruction following. You might not notice because the model still *sounds* confident and coherent. This means you can develop a subtly miscalibrated sense of what the model can do, which carries over poorly if you later switch to full-precision API versions.
+
+## 2. You Absorb the Reliability Engineering Problem
+Cloud APIs handle temperature management, memory errors, driver conflicts, and hardware degradation silently. Running locally means inference failures can be ambiguous — was that a bad output or a hardware fault? Consumer GPUs aren't designed for sustained inference workloads, and subtle hardware degradation can produce outputs that are wrong in ways that look like model limitations rather than hardware issues.
+
+## 3. Version Instability in the Tooling Layer
+The local LLM ecosystem (llama.cpp, Ollama, etc.) moves extremely fast. Backend updates frequently change outputs for identical inputs — not dramatically, but enough to break evals or reproducibility. Cloud APIs have explicit versioning contracts. If you're building anything that requires consistent behavior over time, the local stack puts that maintenance burden entirely on you, and it's easy to underestimate.
+
+The common thread: local deployment transfers hidden operational complexity to you in ways that aren't apparent until they cause real problems.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-gemini">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#4285f4"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Gemini 2.5 Flash</span>
+          <span class="model-header-meta">gemini/gemini-2.5-flash · 31 in / 2045 out · 12.6s · $0.00512</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">Here are three non-obvious downsides of running LLMs locally on consumer hardware:
+
+1. **Model Proliferation & Management Overhead**
+
+   Cloud APIs offer a curated selection of well-maintained models. Locally, you face a dizzying array of models, quantizations (Q4_K_M, Q8_0, FP16, etc.), and versions from various sources. You must constantly research, download, test, and manage different files. Keeping track of which quantization performs best on your specific hardware for a given task becomes a significant, ongoing cognitive burden that cloud APIs abstract away.
+
+   *Why it's non-obvious:* It's not about the *availability* of models, but the *cognitive load and active management* required to navigate the vast, uncurated local model ecosystem.
+
+2. **Limited & Fragmented Tooling/Ecosystem for Application Development**
+
+   Cloud LLM APIs come with rich, integrated ecosystems: robust SDKs, built-in function calling, vision capabilities, comprehensive logging/monitoring, and seamless cloud service integrations. Running locally, you get the model but very little surrounding infrastructure. Implementing features like RAG pipelines, reliable function calling, or basic monitoring requires significant custom development, piecing together disparate open-source libraries that may not be well-integrated.
+
+   *Why it's non-obvious:* You're getting a powerful engine, but often have to build the entire car yourself.
+
+3. **Inconsistent Performance & Resource Contention**
+
+   A local GPU shares VRAM, power, and CPU cycles with your OS, browser, games, and other applications. This leads to unpredictable latency spikes, slower throughput, and system instability — especially with concurrent inferences or when the system is doing other demanding work. Cloud APIs run on dedicated, containerized inference hardware designed for consistent, high-throughput, low-latency performance.
+
+   *Why it's non-obvious:* Local performance is not just *slower* — it's *less reliable and more prone to external factors*, which significantly impacts production use.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qwen">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#10b981"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5:14b · 63 in / 268 out · 27.8s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">Here are three less obvious downsides of running LLMs locally on consumer hardware:
+
+1. **Scalability and Performance**: Consumer hardware is limited in computational power, memory, and storage. As LLMs become larger and more complex, they require significant resources not readily available on home computers or high-end gaming rigs. This leads to slower inference times and poorer performance compared to cloud environments.
+
+2. **Maintenance and Updates**: Keeping local installations up-to-date requires ongoing maintenance. New versions with improvements in accuracy or efficiency may be released, and managing these updates locally can become cumbersome. Cloud services typically handle updates automatically and transparently.
+
+3. **Resource Intensive Initialization**: Initializing large-scale models locally is resource-intensive and time-consuming due to loading massive model weights into memory. This overhead can be prohibitive on consumer hardware. Cloud services are optimized for these operations and offer faster initialization.
+
+> ⚠️ Points 1 and 3 overlap significantly with "cost" and "speed" — categories the prompt asked to skip.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qcoder">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#8b5cf6"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5-Coder 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5-coder:14b · 63 in / 298 out · 12.5s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">Here are three non-obvious downsides of running LLMs locally:
+
+1. **Performance and Latency**: Consumer-grade hardware lacks the specialized GPUs or TPUs needed to handle large-scale LLMs efficiently. This can lead to longer processing times and higher latency compared to cloud APIs that are optimized for such tasks.
+
+2. **Resource Consumption**: Running LLMs locally requires significant CPU and GPU usage. For consumer devices, this constant resource consumption can degrade overall system performance, cause overheating, and reduce battery life on portable devices.
+
+3. **Maintenance and Updates**: Keeping LLMs updated with the latest models requires ongoing maintenance — managing dependencies, ensuring compatibility across software versions, and keeping up with hardware limitations. Cloud APIs abstract these complexities away.
+
+> ⚠️ Points 1 and 2 are closely related to performance/speed — arguably in the "obvious" category the prompt asked to skip.</script>
+      <div class="md-content"></div>
+    </div>
+
+  </div>
+
+  <nav class="prompt-nav">
+    <a class="nav-link-btn" href="09-extract-json.html">
+      <span><span class="nav-label">← Previous</span><span class="nav-title">Extract emails & dates</span></span>
+    </a>
+    <a class="nav-link-btn next" href="11-host-website.html">
+      <span><span class="nav-label">Next →</span><span class="nav-title">Host a static website</span></span>
+    </a>
+  </nav>
+</main>
+<footer class="site-footer">Phase 1 LLM Comparison · 2026-05-01</footer>
+<script src="../utils.js"></script>
+</body>
+</html>

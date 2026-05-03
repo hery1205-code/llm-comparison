@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P11 · Host a Static Website — LLM Bench</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <nav class="nav-inner">
+    <span class="nav-brand"><a href="../index.html" style="color:inherit;text-decoration:none">LLM <span style="color:var(--accent)">Bench</span></a></span>
+    <ul class="nav-links">
+      <li><a href="../index.html">Summary</a></li>
+      <li><a href="01-simple-addition.html">P1</a></li>
+      <li><a href="02-multiplication.html">P2</a></li>
+      <li><a href="03-train-problem.html">P3</a></li>
+      <li><a href="04-palindrome.html">P4</a></li>
+      <li><a href="05-second-largest.html">P5</a></li>
+      <li><a href="06-roman-empire.html">P6</a></li>
+      <li><a href="07-classify-messages.html">P7</a></li>
+      <li><a href="08-productivity-pitch.html">P8</a></li>
+      <li><a href="09-extract-json.html">P9</a></li>
+      <li><a href="10-llm-downsides.html">P10</a></li>
+      <li><a href="11-host-website.html" class="active">P11</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="page-wrapper">
+
+  <div class="prompt-hero">
+    <div class="label">Prompt 11 · How-to / Practical</div>
+    <h1>I need to host a small static personal website. I have a domain registered but no hosting yet. Walk me through the steps to get it live, choosing the cheapest reasonable option (free if possible). Number each step.</h1>
+    <div class="prompt-meta">
+      <span class="badge">Run: 2026-05-01 11:42</span>
+      <span class="badge">5 models</span>
+      <span class="badge">Highest token counts</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Response Statistics</div>
+    <div style="overflow-x:auto">
+      <table class="stats-table">
+        <thead><tr><th>Model</th><th>Status</th><th>Tokens In</th><th>Tokens Out</th><th>Cost (USD)</th><th>Latency</th></tr></thead>
+        <tbody>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#10b981"></span>Qwen2.5 14b</div></td><td>✅ success</td><td>76</td><td>499</td><td>Free</td><td>20.6s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#8b5cf6"></span>Qwen2.5-Coder 14b</div></td><td>✅ success</td><td>76</td><td>949</td><td>Free</td><td>63.0s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#f97316"></span>Claude Haiku 4-5</div></td><td>✅ success</td><td>52</td><td>422</td><td>$0.00216</td><td>4.6s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#4285f4"></span>Gemini 2.5 Flash</div></td><td>✅ success</td><td>45</td><td>3874</td><td>$0.00970</td><td>20.5s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#e03e2d"></span>Claude Sonnet 4-6</div></td><td>✅ success</td><td>52</td><td>652</td><td>$0.00994</td><td>12.6s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="padding:1rem 1.2rem;background:#fef9ec;border-color:#f59e0b">
+    <strong>Observation:</strong> All five models recommended GitHub Pages as the free hosting option — a consensus that reflects the correct answer. Haiku gave the most actionable response: specific GitHub IP addresses for DNS A records, concrete step count (8 steps), and a Cloudflare tip — in just 422 tokens. Gemini produced 3,874 tokens for the same information, split into labelled phases. Qwen2.5-Coder's 63-second latency was the slowest of the entire benchmark. Sonnet added a clean comparison table of alternatives (Cloudflare Pages, Netlify, Vercel).
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn" data-model="haiku"  data-target="panel-haiku">Claude Haiku 4-5</button>
+    <button class="tab-btn" data-model="sonnet" data-target="panel-sonnet">Claude Sonnet 4-6</button>
+    <button class="tab-btn" data-model="gemini" data-target="panel-gemini">Gemini 2.5 Flash</button>
+    <button class="tab-btn" data-model="qwen"   data-target="panel-qwen">Qwen2.5 14b</button>
+    <button class="tab-btn" data-model="qcoder" data-target="panel-qcoder">Qwen2.5-Coder 14b</button>
+  </div>
+  <div class="tab-panels">
+
+    <div class="tab-panel" id="panel-haiku">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#f97316"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Haiku 4-5</span>
+          <span class="model-header-meta">anthropic/claude-haiku-4-5 · 52 in / 422 out · 4.6s · $0.00216</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src"># Getting Your Static Site Live (Budget-Friendly)
+
+## Option: GitHub Pages + Cloudflare (Free)
+
+**1. Create a GitHub account** at github.com if you don't have one.
+
+**2. Create a repository** named `yourusername.github.io` (replace with your actual username). Make it public.
+
+**3. Upload your site files:**
+   - Clone the repo locally: `git clone https://github.com/yourusername/yourusername.github.io.git`
+   - Add your HTML, CSS, JS files to the folder
+   - Push to GitHub: `git add .` → `git commit -m "initial"` → `git push`
+
+**4. Verify it works** at `https://yourusername.github.io` (takes 1–2 minutes)
+
+**5. Point your domain** to GitHub Pages via your domain registrar DNS settings — add these A records pointing to GitHub's IPs:
+   - `185.199.108.153`
+   - `185.199.109.153`
+   - `185.199.110.153`
+   - `185.199.111.153`
+
+**6. Configure GitHub** for your custom domain:
+   - Go to repo Settings → Pages
+   - Enter your domain name
+   - GitHub will create a CNAME file automatically
+
+**7. Set up HTTPS** (automatic via GitHub Pages)
+
+**8. Optional — add Cloudflare** for extra speed/security:
+   - Sign up at cloudflare.com
+   - Point your nameservers to Cloudflare instead
+
+**Total cost: $0** (assuming you already own the domain)</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-sonnet">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#e03e2d"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Sonnet 4-6</span>
+          <span class="model-header-meta">anthropic/claude-sonnet-4-6 · 52 in / 652 out · 12.6s · $0.00994</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src"># Hosting a Static Personal Website for Free
+
+Here's a straightforward path using **GitHub Pages** (genuinely free, reliable, widely used).
+
+## Steps
+
+**1. Create a free GitHub account** — go to github.com and sign up if you don't have one.
+
+**2. Create a new repository**
+- Click the **+** icon → "New repository"
+- Name it anything (e.g. `my-website`)
+- Set it to **Public**
+- Click "Create repository"
+
+**3. Upload your website files**
+- Your homepage file **must be named `index.html`**
+- Upload files via the web interface (drag and drop) or use Git
+- Commit the changes
+
+**4. Enable GitHub Pages**
+- Go to your repo → **Settings** → **Pages** (left sidebar)
+- Under "Source," select **main** branch, folder **/ (root)**
+- Click Save
+- GitHub gives you a free URL like `yourusername.github.io/my-website` — confirm it works before proceeding
+
+**5. Point your domain to GitHub Pages** — go to your **domain registrar** and update DNS:
+- Add 4 **A records** pointing to these GitHub IPs, all with host `@`:
+```
+185.199.108.153
+185.199.109.153
+185.199.110.153
+185.199.111.153
+```
+- Add a **CNAME record**: host `www` → value `yourusername.github.io`
+
+**6. Add your custom domain in GitHub**
+- Back in Settings → Pages
+- Under "Custom domain," type your domain (e.g. `yourdomain.com`)
+- Click Save
+
+**7. Wait for DNS to propagate** — anywhere from a few minutes to 48 hours.
+
+**8. Enable HTTPS** — once DNS propagates, return to Settings → Pages and check **"Enforce HTTPS"**
+
+## Result
+Your site will be live at `yourdomain.com` with HTTPS, for **$0/month**.
+
+## Other Free Options
+| Service | Notes |
+|---|---|
+| **Cloudflare Pages** | Good alternative, similar process |
+| **Netlify** | Slightly easier drag-and-drop deploy |
+| **Vercel** | Also free for static sites |
+
+GitHub Pages is the most straightforward with no vendor lock-in.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-gemini">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#4285f4"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Gemini 2.5 Flash</span>
+          <span class="model-header-meta">gemini/gemini-2.5-flash · 45 in / 3874 out · 20.5s · $0.00970</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">Using **GitHub Pages** — an excellent, free option for static sites.
+
+### Phase 1: Prepare
+
+**Step 1: Get Your Website Files Ready** — ensure all files are in a folder; main page must be named `index.html`.
+
+**Step 2: Create a GitHub Account** — sign up at github.com.
+
+**Step 3: Install Git** — download from git-scm.com/downloads.
+
+**Step 4: Create a New GitHub Repository** — name it `your-username.github.io` for a personal site URL. Set to Public.
+
+### Phase 2: Upload
+
+**Step 5 (Option A — Web upload):** On the repo page click "uploading an existing file," drag & drop your files, commit.
+
+**Step 5 (Option B — Git CLI):**
+```bash
+cd path/to/my-website-folder
+git init
+git add .
+git commit -m "Initial website commit"
+git remote add origin https://github.com/your-username/your-username.github.io.git
+git push -u origin main
+```
+
+### Phase 3: Enable Pages
+
+**Step 6: Enable GitHub Pages** — Settings → Pages → Source: `main` branch → Save.
+
+**Step 7: Verify** — visit `https://your-username.github.io/` (takes 5–10 minutes).
+
+### Phase 4: Custom Domain
+
+**Step 8: Create a CNAME file** in your repo with just your domain name as content (e.g. `yourdomain.com`).
+
+**Step 9: Update DNS Records** at your registrar:
+- A records (host `@`) pointing to: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+- CNAME (host `www`) pointing to `your-username.github.io.`
+
+**Step 10: Enable HTTPS** — Settings → Pages → "Enforce HTTPS" (available after DNS propagates).
+
+**Congratulations!** Your site is live, free, with HTTPS.
+
+*Alternatives: Netlify, Cloudflare Pages, Vercel — all free for static sites.*</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qwen">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#10b981"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5:14b · 76 in / 499 out · 20.6s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">1. **Choose a Hosting Service:** Use GitHub Pages, Netlify, or Vercel — all free for static sites. GitHub Pages is recommended if you use Git/GitHub.
+
+2. **Set Up Your Repository:** Create a new repository named `<your-github-username>.github.io`. This will host at `https://<your-github-username>.github.io`.
+
+3. **Create Website Content:** Build your static HTML, CSS, and JS files using any text editor.
+
+4. **Commit Changes:** Push your content to the `master`/`main` branch of your repo.
+
+5. **Configure Domain:** Log in to your domain registrar, find DNS settings, and add a CNAME record pointing to `<your-github-username>.github.io`.
+
+6. **Test Locally (Optional):** Use tools like VS Code Live Server to preview before deploying.
+
+7. **Deploy:** GitHub Pages auto-deploys on push. Netlify/Vercel also auto-deploy from connected repos.
+
+8. **Verify:** Visit `https://yourdomain.com` to confirm everything is loading correctly.
+
+9. **Update Regularly:** Push new commits to keep your live site updated.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qcoder">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#8b5cf6"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5-Coder 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5-coder:14b · 76 in / 949 out · 63.0s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">### Step 1: Choose a Web Hosting Service
+Popular free options: **GitHub Pages**, Netlify, Vercel, AWS Amplify (free tier). **Recommendation: GitHub Pages** if you're familiar with Git.
+
+### Step 2: Prepare Your Website Files
+Ensure you have your HTML, CSS, JavaScript, and image files ready.
+
+### Step 3: Set Up GitHub Pages
+1. Go to github.com and create a repository named `<your-username>.github.io`
+2. Clone it locally: `git clone https://github.com/<your-username>/<your-username>.github.io.git`
+3. Copy your website files into the cloned directory
+4. Push to GitHub:
+```bash
+git add .
+git commit -m "Initial commit"
+git push origin main
+```
+5. Go to repository Settings → Pages → Source: `main` branch, `/root` → Save
+
+### Step 4: Configure Your Domain
+- Log in to your domain registrar
+- Add A records pointing to GitHub Pages IPs, or a CNAME record pointing to `<your-username>.github.io`
+- Wait 24–48 hours for DNS propagation
+
+### Step 5: Verify Your Website
+Visit your domain to confirm the site is live and loading correctly.
+
+> ⏱️ Note: This response took **63 seconds** — the slowest single response in the entire benchmark.</script>
+      <div class="md-content"></div>
+    </div>
+
+  </div>
+
+  <nav class="prompt-nav">
+    <a class="nav-link-btn" href="10-llm-downsides.html">
+      <span><span class="nav-label">← Previous</span><span class="nav-title">Non-obvious LLM downsides</span></span>
+    </a>
+    <a class="nav-link-btn next" href="../index.html">
+      <span><span class="nav-label">↑ Back to</span><span class="nav-title">Summary & Radar Chart</span></span>
+    </a>
+  </nav>
+</main>
+<footer class="site-footer">Phase 1 LLM Comparison · 2026-05-01</footer>
+<script src="../utils.js"></script>
+</body>
+</html>

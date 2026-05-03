@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P08 · Productivity Pitch — LLM Bench</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <nav class="nav-inner">
+    <span class="nav-brand"><a href="../index.html" style="color:inherit;text-decoration:none">LLM <span style="color:var(--accent)">Bench</span></a></span>
+    <ul class="nav-links">
+      <li><a href="../index.html">Summary</a></li>
+      <li><a href="01-simple-addition.html">P1</a></li>
+      <li><a href="02-multiplication.html">P2</a></li>
+      <li><a href="03-train-problem.html">P3</a></li>
+      <li><a href="04-palindrome.html">P4</a></li>
+      <li><a href="05-second-largest.html">P5</a></li>
+      <li><a href="06-roman-empire.html">P6</a></li>
+      <li><a href="07-classify-messages.html">P7</a></li>
+      <li><a href="08-productivity-pitch.html" class="active">P8</a></li>
+      <li><a href="09-extract-json.html">P9</a></li>
+      <li><a href="10-llm-downsides.html">P10</a></li>
+      <li><a href="11-host-website.html">P11</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="page-wrapper">
+
+  <div class="prompt-hero">
+    <div class="label">Prompt 08 · Writing / Creative</div>
+    <h1>Write a 3-sentence pitch for a productivity app aimed at remote workers managing multiple time zones. Tone: confident, not gimmicky.</h1>
+    <div class="prompt-meta">
+      <span class="badge">Run: 2026-05-01 11:41</span>
+      <span class="badge">5 models</span>
+      <span class="badge">Language bug in Qwen 14b</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Response Statistics</div>
+    <div style="overflow-x:auto">
+      <table class="stats-table">
+        <thead><tr><th>Model</th><th>Status</th><th>Tokens In</th><th>Tokens Out</th><th>Cost (USD)</th><th>Latency</th></tr></thead>
+        <tbody>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#8b5cf6"></span>Qwen2.5-Coder 14b</div></td><td>✅ success</td><td>60</td><td>69</td><td>Free</td><td>3.2s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#10b981"></span>Qwen2.5 14b</div></td><td>✅ success</td><td>60</td><td>93</td><td>Free</td><td>11.8s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#f97316"></span>Claude Haiku 4-5</div></td><td>✅ success</td><td>37</td><td>95</td><td>$0.00051</td><td>2.5s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#4285f4"></span>Gemini 2.5 Flash</div></td><td>✅ success</td><td>29</td><td>549</td><td>$0.00138</td><td>3.8s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#e03e2d"></span>Claude Sonnet 4-6</div></td><td>✅ success</td><td>37</td><td>109</td><td>$0.00175</td><td>4.0s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="padding:1rem 1.2rem;background:#fef2f2;border-color:#f87171">
+    <strong>⚠️ Notable failure — Qwen2.5 14b language mixing:</strong> Qwen2.5:14b inserted Chinese characters (<em>无缝衔接</em> — "seamless connection") mid-response into what should have been an English-only output. This is a significant reliability failure for a model asked to write in English.
+  </div>
+
+  <div class="card" style="padding:1rem 1.2rem;background:#fef9ec;border-color:#f59e0b">
+    <strong>Tone analysis:</strong> Sonnet and Haiku best matched the "confident, not gimmicky" brief. Sonnet leads with a bold declarative statement, then explains the pain point before the solution — a classic pitch structure. Gemini's response is competent but generic ("Seamlessly coordinate your global team…"). Qwen2.5-Coder invented a product name ("TimeSync Pro") which wasn't requested.
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn" data-model="haiku"  data-target="panel-haiku">Claude Haiku 4-5</button>
+    <button class="tab-btn" data-model="sonnet" data-target="panel-sonnet">Claude Sonnet 4-6</button>
+    <button class="tab-btn" data-model="gemini" data-target="panel-gemini">Gemini 2.5 Flash</button>
+    <button class="tab-btn" data-model="qwen"   data-target="panel-qwen">Qwen2.5 14b ⚠️</button>
+    <button class="tab-btn" data-model="qcoder" data-target="panel-qcoder">Qwen2.5-Coder 14b</button>
+  </div>
+  <div class="tab-panels">
+
+    <div class="tab-panel" id="panel-haiku">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#f97316"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Haiku 4-5</span>
+          <span class="model-header-meta">anthropic/claude-haiku-4-5 · 37 in / 95 out · 2.5s · $0.00051</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">Our app eliminates the friction of coordinating across time zones by displaying your team's availability in real-time and automatically suggesting optimal meeting windows—no mental math, no scheduling conflicts. Built specifically for remote teams, it integrates with your calendar to give you instant clarity on who's working when, so you can focus on work instead of logistics. Save hours every week on coordination and get back to what actually matters.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-sonnet">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#e03e2d"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Sonnet 4-6</span>
+          <span class="model-header-meta">anthropic/claude-sonnet-4-6 · 37 in / 109 out · 4.0s · $0.00175</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">**TimeSync Pro keeps your global team in perfect alignment without the mental overhead.**
+
+When you're coordinating across continents, the cognitive load of converting time zones, scheduling across calendars, and avoiding 2 a.m. meeting mistakes drains focus you should be spending on actual work. TimeSync Pro integrates directly into your existing workflow—giving you a single, intelligent view of every colleague's local time, availability windows, and optimal meeting slots so you can make confident scheduling decisions in seconds, not minutes.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-gemini">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#4285f4"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Gemini 2.5 Flash</span>
+          <span class="model-header-meta">gemini/gemini-2.5-flash · 29 in / 549 out · 3.8s · $0.00138</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">Seamlessly coordinate your global team's productivity with our intuitive time zone management solution. It centralizes all your projects and calendars, instantly converting meeting times and visualizing everyone's local availability. Reclaim your focus and ensure flawless execution, no matter where your team is located.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qwen">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#10b981"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5:14b · 60 in / 93 out · 11.8s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">Streamline your global collaboration with SyncZone, the ultimate productivity app designed specifically for remote workers navigating multiple time zones.
+
+> ⚠️ **Language switch mid-response:** The original output contained Chinese characters here — *"无缝衔接，这里是一个调整过的简洁版本"* ("seamless connection, here is an adjusted concise version") — before switching back to English:
+
+SyncZone streamlines global collaboration for remote workers managing multiple time zones, offering intuitive scheduling tools and real-time availability views. Ensure smooth cross-continental coordination without the hassle, boosting productivity and teamwork efficiency worldwide.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qcoder">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#8b5cf6"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5-Coder 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5-coder:14b · 60 in / 69 out · 3.2s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">Introducing "TimeSync Pro," the ultimate solution for remote teams navigating diverse time zones. With TimeSync Pro, you can effortlessly schedule meetings, manage tasks, and collaborate across different regions without the headache of coordinating conflicting schedules. Experience seamless productivity that bridges global distances, ensuring your team stays connected and on track, no matter where they are.</script>
+      <div class="md-content"></div>
+    </div>
+
+  </div>
+
+  <nav class="prompt-nav">
+    <a class="nav-link-btn" href="07-classify-messages.html">
+      <span><span class="nav-label">← Previous</span><span class="nav-title">Classify customer messages</span></span>
+    </a>
+    <a class="nav-link-btn next" href="09-extract-json.html">
+      <span><span class="nav-label">Next →</span><span class="nav-title">Extract emails & dates</span></span>
+    </a>
+  </nav>
+</main>
+<footer class="site-footer">Phase 1 LLM Comparison · 2026-05-01</footer>
+<script src="../utils.js"></script>
+</body>
+</html>

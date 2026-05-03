@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P06 · Roman Empire Summary — LLM Bench</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <nav class="nav-inner">
+    <span class="nav-brand"><a href="../index.html" style="color:inherit;text-decoration:none">LLM <span style="color:var(--accent)">Bench</span></a></span>
+    <ul class="nav-links">
+      <li><a href="../index.html">Summary</a></li>
+      <li><a href="01-simple-addition.html">P1</a></li>
+      <li><a href="02-multiplication.html">P2</a></li>
+      <li><a href="03-train-problem.html">P3</a></li>
+      <li><a href="04-palindrome.html">P4</a></li>
+      <li><a href="05-second-largest.html">P5</a></li>
+      <li><a href="06-roman-empire.html" class="active">P6</a></li>
+      <li><a href="07-classify-messages.html">P7</a></li>
+      <li><a href="08-productivity-pitch.html">P8</a></li>
+      <li><a href="09-extract-json.html">P9</a></li>
+      <li><a href="10-llm-downsides.html">P10</a></li>
+      <li><a href="11-host-website.html">P11</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="page-wrapper">
+
+  <div class="prompt-hero">
+    <div class="label">Prompt 06 · Writing / Summarisation</div>
+    <h1>In two sentences, summarize: "The Roman Empire was the post-Republican period of ancient Rome…"</h1>
+    <div class="prompt-meta">
+      <span class="badge">Run: 2026-05-01 11:40</span>
+      <span class="badge">5 models</span>
+      <span class="badge">Constrained: 2 sentences</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Response Statistics</div>
+    <div style="overflow-x:auto">
+      <table class="stats-table">
+        <thead><tr><th>Model</th><th>Status</th><th>Tokens In</th><th>Tokens Out</th><th>Cost (USD)</th><th>Latency</th></tr></thead>
+        <tbody>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#8b5cf6"></span>Qwen2.5-Coder 14b</div></td><td>✅ success</td><td>98</td><td>66</td><td>Free</td><td>3.3s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#10b981"></span>Qwen2.5 14b</div></td><td>✅ success</td><td>98</td><td>48</td><td>Free</td><td>10.4s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#f97316"></span>Claude Haiku 4-5</div></td><td>✅ success</td><td>73</td><td>59</td><td>$0.00037</td><td>1.6s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#e03e2d"></span>Claude Sonnet 4-6</div></td><td>✅ success</td><td>73</td><td>58</td><td>$0.00109</td><td>2.0s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#4285f4"></span>Gemini 2.5 Flash</div></td><td>✅ success</td><td>65</td><td>559</td><td>$0.00142</td><td>3.5s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="padding:1rem 1.2rem;background:#fef9ec;border-color:#f59e0b">
+    <strong>Observation:</strong> All models compressed the passage accurately into two sentences. The most striking difference is token count: Haiku (59), Sonnet (58), and Qwen (48–66) stayed tight. Gemini produced 559 tokens for a task asking for two sentences — wrapping its answer in a lengthy explanation. Gemini's actual summary is fine; the surrounding verbosity is not.
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn" data-model="haiku"  data-target="panel-haiku">Claude Haiku 4-5</button>
+    <button class="tab-btn" data-model="sonnet" data-target="panel-sonnet">Claude Sonnet 4-6</button>
+    <button class="tab-btn" data-model="gemini" data-target="panel-gemini">Gemini 2.5 Flash</button>
+    <button class="tab-btn" data-model="qwen"   data-target="panel-qwen">Qwen2.5 14b</button>
+    <button class="tab-btn" data-model="qcoder" data-target="panel-qcoder">Qwen2.5-Coder 14b</button>
+  </div>
+  <div class="tab-panels">
+
+    <div class="tab-panel" id="panel-haiku">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#f97316"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Haiku 4-5</span>
+          <span class="model-header-meta">anthropic/claude-haiku-4-5 · 73 in / 59 out · 1.6s · $0.00037</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">The Roman Empire was the period of ancient Rome ruled by emperors, controlling territories around the Mediterranean across Europe, North Africa, and Western Asia. The empire reached its maximum size under Trajan around 117 AD and subsequently entered a long period of decline.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-sonnet">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#e03e2d"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Sonnet 4-6</span>
+          <span class="model-header-meta">anthropic/claude-sonnet-4-6 · 73 in / 58 out · 2.0s · $0.00109</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">The Roman Empire was a post-Republican era of ancient Rome in which emperors ruled vast territories spanning Europe, North Africa, and Western Asia around the Mediterranean. It reached its peak under Emperor Trajan around 117 AD before entering a prolonged period of decline.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-gemini">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#4285f4"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Gemini 2.5 Flash</span>
+          <span class="model-header-meta">gemini/gemini-2.5-flash · 65 in / 559 out · 3.5s · $0.00142</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">The Roman Empire was the post-Republican period of ancient Rome, encompassing vast territories around the Mediterranean and ruled by emperors. It reached its greatest extent under Trajan around 117 AD, after which it began a long decline.
+
+---
+*Note: Gemini produced 559 tokens total, wrapping this two-sentence summary in explanatory commentary about the summarization process.*</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qwen">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#10b981"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5:14b · 98 in / 48 out · 10.4s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">The Roman Empire succeeded the Roman Republic and encompassed vast territories around the Mediterranean, governed by emperors; at its peak during Emperor Trajan's rule around 117 AD, it subsequently entered a prolonged period of decline.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qcoder">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#8b5cf6"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5-Coder 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5-coder:14b · 98 in / 66 out · 3.3s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">The Roman Empire, following the Republican era, was a vast domain encompassing parts of Europe, North Africa, and Western Asia, governed by emperors. At its peak under Emperor Trajan in approximately 117 AD, the empire marked the zenith of its territorial expansion before entering a protracted period of decline.</script>
+      <div class="md-content"></div>
+    </div>
+
+  </div>
+
+  <nav class="prompt-nav">
+    <a class="nav-link-btn" href="05-second-largest.html">
+      <span><span class="nav-label">← Previous</span><span class="nav-title">Debug second_largest()</span></span>
+    </a>
+    <a class="nav-link-btn next" href="07-classify-messages.html">
+      <span><span class="nav-label">Next →</span><span class="nav-title">Classify customer messages</span></span>
+    </a>
+  </nav>
+</main>
+<footer class="site-footer">Phase 1 LLM Comparison · 2026-05-01</footer>
+<script src="../utils.js"></script>
+</body>
+</html>

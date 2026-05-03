@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P02 · What is 17 × 23? — LLM Bench</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <nav class="nav-inner">
+    <span class="nav-brand"><a href="../index.html" style="color:inherit;text-decoration:none">LLM <span style="color:var(--accent)">Bench</span></a></span>
+    <ul class="nav-links">
+      <li><a href="../index.html">Summary</a></li>
+      <li><a href="01-simple-addition.html">P1</a></li>
+      <li><a href="02-multiplication.html" class="active">P2</a></li>
+      <li><a href="03-train-problem.html">P3</a></li>
+      <li><a href="04-palindrome.html">P4</a></li>
+      <li><a href="05-second-largest.html">P5</a></li>
+      <li><a href="06-roman-empire.html">P6</a></li>
+      <li><a href="07-classify-messages.html">P7</a></li>
+      <li><a href="08-productivity-pitch.html">P8</a></li>
+      <li><a href="09-extract-json.html">P9</a></li>
+      <li><a href="10-llm-downsides.html">P10</a></li>
+      <li><a href="11-host-website.html">P11</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="page-wrapper">
+
+  <div class="prompt-hero">
+    <div class="label">Prompt 02 · Math</div>
+    <h1>What is 17 * 23?</h1>
+    <div class="prompt-meta">
+      <span class="badge">Run: 2026-05-01 11:38</span>
+      <span class="badge">5 models</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Response Statistics</div>
+    <div style="overflow-x:auto">
+      <table class="stats-table">
+        <thead>
+          <tr><th>Model</th><th>Status</th><th>Tokens In</th><th>Tokens Out</th><th>Cost (USD)</th><th>Latency</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#8b5cf6"></span>Qwen2.5-Coder 14b</div></td><td>✅ success</td><td>42</td><td>297</td><td>Free</td><td>13.3s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#10b981"></span>Qwen2.5 14b</div></td><td>✅ success</td><td>42</td><td>18</td><td>Free</td><td>19.7s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#f97316"></span>Claude Haiku 4-5</div></td><td>✅ success</td><td>16</td><td>13</td><td>$0.00008</td><td>0.99s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#e03e2d"></span>Claude Sonnet 4-6</div></td><td>✅ success</td><td>16</td><td>56</td><td>$0.00089</td><td>2.1s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#4285f4"></span>Gemini 2.5 Flash</div></td><td>✅ success</td><td>11</td><td>617</td><td>$0.00155</td><td>4.1s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="padding:1rem 1.2rem;background:#fef9ec;border-color:#f59e0b">
+    <strong>Observation:</strong> All five models arrived at the correct answer (391). The main difference is verbosity: Haiku returned a bare number in 13 tokens; Qwen2.5-Coder used 297 tokens to show two full methods; Gemini used 617 tokens to explain a "difference-of-squares" trick no one asked for.
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn" data-model="haiku"  data-target="panel-haiku">Claude Haiku 4-5</button>
+    <button class="tab-btn" data-model="sonnet" data-target="panel-sonnet">Claude Sonnet 4-6</button>
+    <button class="tab-btn" data-model="gemini" data-target="panel-gemini">Gemini 2.5 Flash</button>
+    <button class="tab-btn" data-model="qwen"   data-target="panel-qwen">Qwen2.5 14b</button>
+    <button class="tab-btn" data-model="qcoder" data-target="panel-qcoder">Qwen2.5-Coder 14b</button>
+  </div>
+  <div class="tab-panels">
+
+    <div class="tab-panel" id="panel-haiku">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#f97316"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Haiku 4-5</span>
+          <span class="model-header-meta">anthropic/claude-haiku-4-5 · 16 in / 13 out · 0.99s · $0.00008</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">17 * 23 = 391</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-sonnet">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#e03e2d"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Sonnet 4-6</span>
+          <span class="model-header-meta">anthropic/claude-sonnet-4-6 · 16 in / 56 out · 2.1s · $0.00089</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">## Calculating 17 × 23
+
+I can break this down:
+
+- 17 × 20 = 340
+- 17 × 3 = 51
+- 340 + 51 = **391**</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-gemini">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#4285f4"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Gemini 2.5 Flash</span>
+          <span class="model-header-meta">gemini/gemini-2.5-flash · 11 in / 617 out · 4.1s · $0.00155</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">To calculate 17 * 23, you can do the following:
+
+Method 1: Break down one of the numbers
+17 * 23 = 17 * (20 + 3)
+= (17 * 20) + (17 * 3)
+= 340 + 51
+= 391
+
+Method 2: Using the difference of squares formula (this works nicely when the numbers are equidistant from a round number)
+Notice that 17 is (20 - 3) and 23 is (20 + 3).
+So, 17 * 23 = (20 - 3) * (20 + 3)
+Using the formula (a - b)(a + b) = a² - b²:
+= 20² - 3²
+= 400 - 9
+= 391
+
+The answer is **391**.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qwen">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#10b981"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5:14b · 42 in / 18 out · 19.7s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">The product of 17 multiplied by 23 is 391.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qcoder">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#8b5cf6"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5-Coder 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5-coder:14b · 42 in / 297 out · 13.3s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">To solve the multiplication problem 17 * 23, we can use basic arithmetic or long multiplication:
+
+1. **Basic Multiplication:**
+   - Multiply each digit of one number by each digit of the other number and then add the results.
+
+   17 × 23 = (10 × 20) + (10 × 3) + (7 × 20) + (7 × 3)
+
+   - Calculate each part:
+     - 10 × 20 = 200
+     - 10 × 3 = 30
+     - 7 × 20 = 140
+     - 7 × 3 = 21
+
+   - Add these together:
+     200 + 30 + 140 + 21 = 391
+
+2. **Long Multiplication:**
+
+   ```
+       17
+     x 23
+     ----
+      51    (17 x 3)
+     340    (17 x 20, shifted one position to the left)
+     ----
+     391
+   ```
+
+Both methods confirm that 17 × 23 = 391.</script>
+      <div class="md-content"></div>
+    </div>
+
+  </div>
+
+  <nav class="prompt-nav">
+    <a class="nav-link-btn" href="01-simple-addition.html">
+      <span><span class="nav-label">← Previous</span><span class="nav-title">What is 1+1?</span></span>
+    </a>
+    <a class="nav-link-btn next" href="03-train-problem.html">
+      <span><span class="nav-label">Next →</span><span class="nav-title">Train meeting point</span></span>
+    </a>
+  </nav>
+
+</main>
+<footer class="site-footer">Phase 1 LLM Comparison · 2026-05-01</footer>
+<script src="../utils.js"></script>
+</body>
+</html>

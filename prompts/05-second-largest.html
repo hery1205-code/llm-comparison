@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P05 · Debug second_largest() — LLM Bench</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <nav class="nav-inner">
+    <span class="nav-brand"><a href="../index.html" style="color:inherit;text-decoration:none">LLM <span style="color:var(--accent)">Bench</span></a></span>
+    <ul class="nav-links">
+      <li><a href="../index.html">Summary</a></li>
+      <li><a href="01-simple-addition.html">P1</a></li>
+      <li><a href="02-multiplication.html">P2</a></li>
+      <li><a href="03-train-problem.html">P3</a></li>
+      <li><a href="04-palindrome.html">P4</a></li>
+      <li><a href="05-second-largest.html" class="active">P5</a></li>
+      <li><a href="06-roman-empire.html">P6</a></li>
+      <li><a href="07-classify-messages.html">P7</a></li>
+      <li><a href="08-productivity-pitch.html">P8</a></li>
+      <li><a href="09-extract-json.html">P9</a></li>
+      <li><a href="10-llm-downsides.html">P10</a></li>
+      <li><a href="11-host-website.html">P11</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="page-wrapper">
+
+  <div class="prompt-hero">
+    <div class="label">Prompt 05 · Code / Debug</div>
+    <h1>This Python function should return the second-largest unique number in a list, but it has bugs. Fix it and explain the bug: <code style="background:rgba(255,255,255,.2);padding:.1em .4em;border-radius:4px;font-size:.85em">def second_largest(nums): return sorted(nums)[-2]</code></h1>
+    <div class="prompt-meta">
+      <span class="badge">Run: 2026-05-01 11:40</span>
+      <span class="badge">5 models</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Response Statistics</div>
+    <div style="overflow-x:auto">
+      <table class="stats-table">
+        <thead><tr><th>Model</th><th>Status</th><th>Tokens In</th><th>Tokens Out</th><th>Cost (USD)</th><th>Latency</th></tr></thead>
+        <tbody>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#10b981"></span>Qwen2.5 14b</div></td><td>✅ success</td><td>70</td><td>461</td><td>Free</td><td>19.1s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#8b5cf6"></span>Qwen2.5-Coder 14b</div></td><td>✅ success</td><td>70</td><td>357</td><td>Free</td><td>37.9s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#f97316"></span>Claude Haiku 4-5</div></td><td>✅ success</td><td>49</td><td>459</td><td>$0.00234</td><td>4.0s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#4285f4"></span>Gemini 2.5 Flash</div></td><td>✅ success</td><td>43</td><td>2341</td><td>$0.00587</td><td>10.5s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#e03e2d"></span>Claude Sonnet 4-6</div></td><td>✅ success</td><td>49</td><td>660</td><td>$0.01005</td><td>10.0s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="padding:1rem 1.2rem;background:#fef9ec;border-color:#f59e0b">
+    <strong>Observation:</strong> Every model correctly identified both bugs — duplicate handling and missing input validation. The key divergence is in error strategy: Sonnet raises <code>ValueError</code> (fail loudly, production-appropriate), while all others return <code>None</code> (silent failure). Haiku also offered a clever <code>heapq.nlargest</code> alternative.
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn" data-model="haiku"  data-target="panel-haiku">Claude Haiku 4-5</button>
+    <button class="tab-btn" data-model="sonnet" data-target="panel-sonnet">Claude Sonnet 4-6</button>
+    <button class="tab-btn" data-model="gemini" data-target="panel-gemini">Gemini 2.5 Flash</button>
+    <button class="tab-btn" data-model="qwen"   data-target="panel-qwen">Qwen2.5 14b</button>
+    <button class="tab-btn" data-model="qcoder" data-target="panel-qcoder">Qwen2.5-Coder 14b</button>
+  </div>
+  <div class="tab-panels">
+
+    <div class="tab-panel" id="panel-haiku">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#f97316"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Haiku 4-5</span>
+          <span class="model-header-meta">anthropic/claude-haiku-4-5 · 49 in / 459 out · 4.0s · $0.00234</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src"># Bug Analysis and Fix
+
+## The Bugs
+
+1. **Doesn't handle duplicates** — returns second occurrence, not second-largest *unique* number
+2. **Crashes on small lists** — `IndexError` if fewer than 2 elements
+
+## Fixed Version
+
+```python
+def second_largest(nums):
+    unique_nums = list(set(nums))
+    if len(unique_nums) < 2:
+        return None  # or raise an exception
+    return sorted(unique_nums)[-2]
+```
+
+## Examples
+
+```python
+# Bug demonstration
+print(second_largest([1, 3, 3, 2]))  # Original: 3 (WRONG - should be 2)
+print(second_largest([5]))            # Original: crashes
+
+# Fixed version
+print(second_largest([1, 3, 3, 2]))  # Fixed: 2 ✓
+print(second_largest([5, 5, 5]))     # Fixed: None ✓
+print(second_largest([10, 5]))       # Fixed: 5 ✓
+```
+
+## Alternative (using heapq)
+
+```python
+from heapq import nlargest
+
+def second_largest(nums):
+    unique_nums = list(set(nums))
+    if len(unique_nums) < 2:
+        return None
+    return nlargest(2, unique_nums)[1]
+```
+
+The key takeaway: always convert to a `set` first to remove duplicates when looking for unique values!</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-sonnet">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#e03e2d"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Sonnet 4-6</span>
+          <span class="model-header-meta">anthropic/claude-sonnet-4-6 · 49 in / 660 out · 10.0s · $0.01005</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">## Bug Analysis and Fix
+
+### The Bugs
+
+1. **Doesn't handle duplicate values** — `sorted([5, 5, 3])[-2]` returns `5`, not `3`
+2. **No input validation** — crashes with `IndexError` on empty or single-element lists
+
+### Fixed Function
+
+```python
+def second_largest(nums):
+    """
+    Returns the second-largest unique number in a list.
+
+    Raises:
+        ValueError: If list has fewer than 2 unique numbers
+    """
+    if not nums:
+        raise ValueError("List cannot be empty")
+
+    unique_nums = list(set(nums))  # Remove duplicates
+
+    if len(unique_nums) < 2:
+        raise ValueError("List must contain at least 2 unique numbers")
+
+    return sorted(unique_nums)[-2]
+```
+
+### Test Cases
+
+```python
+print(second_largest([5, 5, 3]))       # ✅ Returns 3
+print(second_largest([1, 2, 3, 4]))    # ✅ Returns 3
+print(second_largest([5, 5, 5, 1]))    # ✅ Returns 1
+# second_largest([3, 3, 3])            # ✅ Raises ValueError
+# second_largest([])                   # ✅ Raises ValueError
+print(second_largest([-1, -2, -3]))    # ✅ Returns -2
+```
+
+### Summary Table
+
+| Scenario | Original | Fixed |
+|---|---|---|
+| `[5, 5, 3]` | ❌ Returns `5` | ✅ Returns `3` |
+| `[1, 2, 3]` | ✅ Returns `2` | ✅ Returns `2` |
+| `[]` | ❌ `IndexError` | ✅ `ValueError` |
+| `[1]` | ❌ Wrong answer | ✅ `ValueError` |
+
+> Always **remove duplicates before sorting** when looking for unique rankings, and **validate inputs** before indexing.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-gemini">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#4285f4"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Gemini 2.5 Flash</span>
+          <span class="model-header-meta">gemini/gemini-2.5-flash · 43 in / 2341 out · 10.5s · $0.00587</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">**Bug 1: Does not handle uniqueness**
+
+Example: `nums = [1, 5, 8, 8, 2, 3]` → `sorted(nums)[-2]` returns `8` (wrong; second-largest unique is `5`).
+
+**Bug 2: Does not handle edge cases**
+
+`nums = [5]` → `IndexError`. `nums = [5, 5, 5]` → after dedup, still `IndexError`.
+
+### Fixed Python Function
+
+```python
+def second_largest(nums):
+    # 1. Remove duplicates
+    unique_nums = list(set(nums))
+
+    # 2. Handle edge cases
+    if len(unique_nums) < 2:
+        return None  # or raise ValueError
+
+    # 3. Sort and return second-to-last
+    unique_nums.sort()
+    return unique_nums[-2]
+```
+
+### Test Cases
+
+```python
+print(second_largest([1, 5, 2, 8, 3]))       # Expected: 5
+print(second_largest([1, 5, 8, 8, 2, 3]))    # Expected: 5 (bug fixed)
+print(second_largest([10, 10, 10, 5, 5]))    # Expected: 5 (bug fixed)
+print(second_largest([5]))                    # Expected: None
+print(second_largest([]))                     # Expected: None
+print(second_largest([-5, -1, -10, -2]))     # Expected: -2
+print(second_largest([100, 200]))             # Expected: 100
+```</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qwen">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#10b981"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5:14b · 70 in / 461 out · 19.1s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">The function doesn't handle duplicate values correctly.
+
+**Example with bug:** Given `[3, 1, 4, 4]`, sorted is `[1, 3, 4, 4]` and `[-2]` returns `4`. But the correct second-largest *unique* is `3`.
+
+### Corrected Function
+
+```python
+def second_largest(nums):
+    unique_nums = sorted(set(nums))
+
+    if len(unique_nums) < 2:
+        return None  # fewer than two unique numbers
+
+    return unique_nums[-2]
+```
+
+**Changes:**
+1. `set(nums)` removes duplicates
+2. Length check prevents IndexError on too-short lists
+
+**With fix:** `[3, 1, 4, 4]` → unique `[1, 3, 4]` → returns `3` ✓</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qcoder">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#8b5cf6"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5-Coder 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5-coder:14b · 70 in / 357 out · 37.9s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">Issues:
+1. **Handling Duplicates**: Without removing duplicates, `sorted([3,3,1])[-2]` returns `3` (wrong).
+2. **Edge Cases**: No check for fewer than 2 unique elements → `IndexError`.
+
+### Fixed Version
+
+```python
+def second_largest(nums):
+    unique_nums = sorted(set(nums))
+
+    if len(unique_nums) < 2:
+        return None  # or raise an exception
+
+    return unique_nums[-2]
+```
+
+1. `set(nums)` removes duplicates
+2. `len < 2` guard prevents IndexError
+3. Returns the second-largest unique number</script>
+      <div class="md-content"></div>
+    </div>
+
+  </div>
+
+  <nav class="prompt-nav">
+    <a class="nav-link-btn" href="04-palindrome.html">
+      <span><span class="nav-label">← Previous</span><span class="nav-title">Write is_palindrome()</span></span>
+    </a>
+    <a class="nav-link-btn next" href="06-roman-empire.html">
+      <span><span class="nav-label">Next →</span><span class="nav-title">Summarise Roman Empire</span></span>
+    </a>
+  </nav>
+</main>
+<footer class="site-footer">Phase 1 LLM Comparison · 2026-05-01</footer>
+<script src="../utils.js"></script>
+</body>
+</html>

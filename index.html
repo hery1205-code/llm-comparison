@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM Comparison — Phase 1 Results</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav-inner">
+    <span class="nav-brand">LLM <span>Bench</span></span>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Summary</a></li>
+      <li><a href="prompts/01-simple-addition.html">P1</a></li>
+      <li><a href="prompts/02-multiplication.html">P2</a></li>
+      <li><a href="prompts/03-train-problem.html">P3</a></li>
+      <li><a href="prompts/04-palindrome.html">P4</a></li>
+      <li><a href="prompts/05-second-largest.html">P5</a></li>
+      <li><a href="prompts/06-roman-empire.html">P6</a></li>
+      <li><a href="prompts/07-classify-messages.html">P7</a></li>
+      <li><a href="prompts/08-productivity-pitch.html">P8</a></li>
+      <li><a href="prompts/09-extract-json.html">P9</a></li>
+      <li><a href="prompts/10-llm-downsides.html">P10</a></li>
+      <li><a href="prompts/11-host-website.html">P11</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="page-wrapper">
+
+  <!-- Hero -->
+  <div class="index-hero">
+    <h1>LLM Comparison — Phase 1</h1>
+    <p>Head-to-head evaluation of five language models across 11 real-world prompts spanning math, code, reasoning, summarisation, classification, writing, and extraction.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">5</div><div class="lbl">Models</div></div>
+      <div class="hero-stat"><div class="num">11</div><div class="lbl">Prompts</div></div>
+      <div class="hero-stat"><div class="num">49</div><div class="lbl">Responses</div></div>
+      <div class="hero-stat"><div class="num">2026‑05‑01</div><div class="lbl">Run date</div></div>
+    </div>
+  </div>
+
+  <div class="two-col">
+
+    <!-- Radar Chart -->
+    <div class="card">
+      <div class="card-title">Capability Radar</div>
+      <div class="chart-wrap">
+        <canvas id="radarChart"></canvas>
+      </div>
+      <p style="font-size:.75rem;color:var(--text-muted);margin-top:.75rem;text-align:center">
+        Scores (1–10) across six dimensions derived from observed responses.
+      </p>
+    </div>
+
+    <!-- Model Cards -->
+    <div>
+      <div class="card-title" style="margin-bottom:.75rem">Models Compared</div>
+      <div class="model-grid" id="modelGrid"></div>
+    </div>
+
+  </div>
+
+  <!-- Summary Stats Table -->
+  <div class="card">
+    <div class="card-title">Per-Model Aggregate Statistics <span style="font-weight:400;font-size:.8rem;color:var(--text-muted)">(prompts where model participated)</span></div>
+    <div style="overflow-x:auto">
+      <table class="stats-table" id="summaryTable">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Prompts</th>
+            <th>Avg Latency</th>
+            <th>Total Cost</th>
+            <th>Avg Cost / Prompt</th>
+            <th>Avg Tokens Out</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Observations -->
+  <div class="card">
+    <div class="card-title">Key Observations</div>
+    <ul class="obs-list">
+      <li class="obs-item">
+        <span class="obs-icon">🎯</span>
+        <div>
+          <strong>Instruction nuance: complaint vs question</strong>
+          In the customer-message classification task, only Claude Haiku and Sonnet labelled "Where is my order? It's been 2 weeks." as <code>complaint</code>. Gemini and both Qwen models returned <code>question</code>, missing the implied frustration. The two-week wait is the signal — the phrasing is a question, the intent is a complaint.
+        </div>
+      </li>
+      <li class="obs-item">
+        <span class="obs-icon">🌐</span>
+        <div>
+          <strong>Language mixing bug in Qwen2.5 14b</strong>
+          In the productivity pitch task, Qwen2.5:14b unexpectedly injected Chinese characters (<em>无缝衔接</em>) into an otherwise English response. This is a notable reliability failure — a model asked to write in English must not switch languages mid-output.
+        </div>
+      </li>
+      <li class="obs-item">
+        <span class="obs-icon">📋</span>
+        <div>
+          <strong>Schema compliance matters</strong>
+          Qwen2.5-Coder 14b used <code>"category"</code> instead of the specified <code>"classification"</code> key in the JSON extraction task. Claude Haiku silently omitted the day-of-week component ("Friday") from the date "Friday April 18". These are subtle but meaningful differences for downstream parsing.
+        </div>
+      </li>
+      <li class="obs-item">
+        <span class="obs-icon">📝</span>
+        <div>
+          <strong>Gemini 2.5 Flash is significantly over-verbose</strong>
+          Gemini produced 2,750 output tokens for the train problem and 3,874 for the hosting guide, compared to Claude Haiku's 419 and 422. More tokens is not better — it inflates cost and makes responses harder to skim. Conciseness is a real quality signal.
+        </div>
+      </li>
+      <li class="obs-item">
+        <span class="obs-icon">⚡</span>
+        <div>
+          <strong>Claude Haiku: best speed-quality balance</strong>
+          Haiku averaged ~3 s per response — 2× faster than Sonnet, 3× faster than Gemini — at a fraction of the cost, while matching or approaching Sonnet quality on most tasks. For production workloads, Haiku delivers the best value.
+        </div>
+      </li>
+      <li class="obs-item">
+        <span class="obs-icon">🔧</span>
+        <div>
+          <strong>All models identified both bugs in <code>second_largest</code></strong>
+          Every model correctly spotted the duplicate-value bug and the IndexError risk. Where they differed was in resolution: Sonnet raised a <code>ValueError</code> (production-appropriate), while others returned <code>None</code>. Small design choices that reveal different priors about API contracts.
+        </div>
+      </li>
+      <li class="obs-item">
+        <span class="obs-icon">🖥️</span>
+        <div>
+          <strong>Local models: free but 5–7× slower</strong>
+          Qwen2.5 (16 s avg) and Qwen2.5-Coder (21 s avg) are completely free — no API cost — making them compelling for high-volume offline use. But for interactive or real-time applications, 20-second waits are prohibitive.
+        </div>
+      </li>
+      <li class="obs-item">
+        <span class="obs-icon">💡</span>
+        <div>
+          <strong>Claude Sonnet: best reasoning depth and structure</strong>
+          Sonnet consistently produced the most clearly structured, step-by-step reasoning with explicit verification checks. In the train problem it used a "head start" decomposition approach and verified via both trains' equations. Its code always raises informative exceptions rather than silently returning <code>None</code>.
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Prompt Index -->
+  <div class="card">
+    <div class="card-title">All Prompts</div>
+    <div class="prompt-grid" id="promptGrid"></div>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  Phase 1 LLM Comparison · Run 2026-05-01 · No personal data
+</footer>
+
+<script src="utils.js"></script>
+<script>
+/* ── Data ─────────────────────────────────────────────────────────── */
+const AGGREGATE = [
+  {
+    key: 'haiku', label: 'Claude Haiku 4-5', provider: 'Anthropic (cloud)', color: '#f97316',
+    prompts: 10,
+    avgLatencyMs: 2991,
+    totalCostUSD: 0.01347,
+    avgCostUSD: 0.001347,
+    avgTokensOut: 255,
+  },
+  {
+    key: 'sonnet', label: 'Claude Sonnet 4-6', provider: 'Anthropic (cloud)', color: '#e03e2d',
+    prompts: 10,
+    avgLatencyMs: 6893,
+    totalCostUSD: 0.05567,
+    avgCostUSD: 0.005567,
+    avgTokensOut: 422,
+  },
+  {
+    key: 'gemini', label: 'Gemini 2.5 Flash', provider: 'Google (cloud)', color: '#4285f4',
+    prompts: 10,
+    avgLatencyMs: 8874,
+    totalCostUSD: 0.04181,
+    avgCostUSD: 0.004181,
+    avgTokensOut: 1226,
+  },
+  {
+    key: 'qwen', label: 'Qwen2.5 14b', provider: 'Ollama (local)', color: '#10b981',
+    prompts: 11,
+    avgLatencyMs: 16189,
+    totalCostUSD: 0,
+    avgCostUSD: 0,
+    avgTokensOut: 219,
+  },
+  {
+    key: 'qcoder', label: 'Qwen2.5-Coder 14b', provider: 'Ollama (local)', color: '#8b5cf6',
+    prompts: 11,
+    avgLatencyMs: 20808,
+    totalCostUSD: 0,
+    avgCostUSD: 0,
+    avgTokensOut: 336,
+  },
+];
+
+const SCORES = {
+  //               Speed Cost Reason Code  Instr Concise
+  haiku:  [10,    7,    8,    8,    8,    9],
+  sonnet: [ 8,    4,    9,    9,    9,    7],
+  gemini: [ 6,    5,    8,    8,    7,    4],
+  qwen:   [ 4,   10,    7,    7,    6,    8],
+  qcoder: [ 2,   10,    7,    8,    7,    7],
+};
+
+const SCORE_LABELS = ['Speed', 'Cost Efficiency', 'Reasoning', 'Code Quality', 'Instruction Following', 'Conciseness'];
+
+const PROMPTS = [
+  { num: '01', slug: '01-simple-addition',   title: 'What is 1+1?',                          cat: 'math',     catLabel: 'Math' },
+  { num: '02', slug: '02-multiplication',    title: 'What is 17 × 23?',                      cat: 'math',     catLabel: 'Math' },
+  { num: '03', slug: '03-train-problem',     title: 'Train meeting point problem',            cat: 'math',     catLabel: 'Math / Reasoning' },
+  { num: '04', slug: '04-palindrome',        title: 'Write is_palindrome() with unit tests', cat: 'code',     catLabel: 'Code' },
+  { num: '05', slug: '05-second-largest',    title: 'Debug second_largest() function',        cat: 'code',     catLabel: 'Code / Debug' },
+  { num: '06', slug: '06-roman-empire',      title: 'Summarise the Roman Empire (2 sentences)', cat: 'writing', catLabel: 'Writing' },
+  { num: '07', slug: '07-classify-messages', title: 'Classify customer messages as JSON',     cat: 'extract',  catLabel: 'Structured Output' },
+  { num: '08', slug: '08-productivity-pitch','title': '3-sentence productivity app pitch',    cat: 'writing',  catLabel: 'Writing' },
+  { num: '09', slug: '09-extract-json',      title: 'Extract emails & dates as JSON',        cat: 'extract',  catLabel: 'Extraction' },
+  { num: '10', slug: '10-llm-downsides',     title: 'Non-obvious downsides of local LLMs',   cat: 'analysis', catLabel: 'Analysis' },
+  { num: '11', slug: '11-host-website',      title: 'How to host a free static website',     cat: 'analysis', catLabel: 'How-to' },
+];
+
+/* ── Model Cards ─────────────────────────────────────────────────── */
+const grid = document.getElementById('modelGrid');
+AGGREGATE.forEach(m => {
+  const card = document.createElement('div');
+  card.className = 'model-card';
+  card.style.setProperty('--model-color', m.color);
+  card.innerHTML = `
+    <div class="mc-name">${m.label}</div>
+    <div class="mc-sub">${m.provider}</div>
+    <div class="mc-stat"><span class="k">Avg latency</span><span class="v">${(m.avgLatencyMs/1000).toFixed(1)}s</span></div>
+    <div class="mc-stat"><span class="k">Avg cost</span><span class="v">${m.avgCostUSD === 0 ? 'Free' : '$' + m.avgCostUSD.toFixed(5)}</span></div>
+    <div class="mc-stat"><span class="k">Prompts run</span><span class="v">${m.prompts}</span></div>
+    <div class="mc-stat"><span class="k">Avg tokens out</span><span class="v">${m.avgTokensOut}</span></div>
+  `;
+  grid.appendChild(card);
+});
+
+/* ── Summary Table ───────────────────────────────────────────────── */
+const tbody = document.querySelector('#summaryTable tbody');
+AGGREGATE.forEach(m => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><div class="model-name-cell"><span class="model-dot" style="background:${m.color}"></span>${m.label}</div></td>
+    <td>${m.prompts}</td>
+    <td>${(m.avgLatencyMs/1000).toFixed(2)}s</td>
+    <td>${m.totalCostUSD === 0 ? 'Free' : '$' + m.totalCostUSD.toFixed(5)}</td>
+    <td>${m.avgCostUSD === 0 ? 'Free' : '$' + m.avgCostUSD.toFixed(5)}</td>
+    <td>${m.avgTokensOut}</td>
+  `;
+  tbody.appendChild(tr);
+});
+
+/* ── Prompt Grid ─────────────────────────────────────────────────── */
+const pgrid = document.getElementById('promptGrid');
+PROMPTS.forEach(p => {
+  const a = document.createElement('a');
+  a.href = `prompts/${p.slug}.html`;
+  a.className = 'prompt-card';
+  a.innerHTML = `
+    <div class="pc-num">Prompt ${p.num}</div>
+    <div class="pc-title">${p.title}</div>
+    <div><span class="pc-cat cat-${p.cat}">${p.catLabel}</span></div>
+  `;
+  pgrid.appendChild(a);
+});
+
+/* ── Radar Chart ─────────────────────────────────────────────────── */
+const ctx = document.getElementById('radarChart').getContext('2d');
+
+const datasets = AGGREGATE.map(m => ({
+  label: m.label,
+  data: SCORES[m.key],
+  backgroundColor: m.color + '22',
+  borderColor: m.color,
+  borderWidth: 2,
+  pointBackgroundColor: m.color,
+  pointRadius: 3,
+}));
+
+new Chart(ctx, {
+  type: 'radar',
+  data: { labels: SCORE_LABELS, datasets },
+  options: {
+    responsive: true,
+    scales: {
+      r: {
+        min: 0,
+        max: 10,
+        ticks: { stepSize: 2, font: { size: 10 } },
+        pointLabels: { font: { size: 11, weight: '600' } },
+        grid: { color: '#e2e8f0' },
+        angleLines: { color: '#e2e8f0' },
+      }
+    },
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { font: { size: 11 }, padding: 12, boxWidth: 14 }
+      },
+      tooltip: {
+        callbacks: {
+          label: ctx => `${ctx.dataset.label}: ${ctx.raw}/10`
+        }
+      }
+    }
+  }
+});
+</script>
+
+</body>
+</html>

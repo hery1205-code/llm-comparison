@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P03 · Train Problem — LLM Bench</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+  <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']}};</script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body>
+<header class="site-header">
+  <nav class="nav-inner">
+    <span class="nav-brand"><a href="../index.html" style="color:inherit;text-decoration:none">LLM <span style="color:var(--accent)">Bench</span></a></span>
+    <ul class="nav-links">
+      <li><a href="../index.html">Summary</a></li>
+      <li><a href="01-simple-addition.html">P1</a></li>
+      <li><a href="02-multiplication.html">P2</a></li>
+      <li><a href="03-train-problem.html" class="active">P3</a></li>
+      <li><a href="04-palindrome.html">P4</a></li>
+      <li><a href="05-second-largest.html">P5</a></li>
+      <li><a href="06-roman-empire.html">P6</a></li>
+      <li><a href="07-classify-messages.html">P7</a></li>
+      <li><a href="08-productivity-pitch.html">P8</a></li>
+      <li><a href="09-extract-json.html">P9</a></li>
+      <li><a href="10-llm-downsides.html">P10</a></li>
+      <li><a href="11-host-website.html">P11</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="page-wrapper">
+
+  <div class="prompt-hero">
+    <div class="label">Prompt 03 · Math / Reasoning</div>
+    <h1>A train leaves City A at 9am traveling 60 mph east. Another leaves City B (300 miles east of A) at 10am traveling 40 mph west. When and where do they meet? Show your work.</h1>
+    <div class="prompt-meta">
+      <span class="badge">Run: 2026-05-01 11:39</span>
+      <span class="badge">5 models</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Response Statistics</div>
+    <div style="overflow-x:auto">
+      <table class="stats-table">
+        <thead>
+          <tr><th>Model</th><th>Status</th><th>Tokens In</th><th>Tokens Out</th><th>Cost (USD)</th><th>Latency</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#10b981"></span>Qwen2.5 14b</div></td><td>✅ success</td><td>84</td><td>718</td><td>Free</td><td>29.1s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#8b5cf6"></span>Qwen2.5-Coder 14b</div></td><td>✅ success</td><td>84</td><td>553</td><td>Free</td><td>55.7s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#f97316"></span>Claude Haiku 4-5</div></td><td>✅ success</td><td>57</td><td>419</td><td>$0.00215</td><td>3.96s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#4285f4"></span>Gemini 2.5 Flash</div></td><td>✅ success</td><td>53</td><td>2750</td><td>$0.00689</td><td>11.8s</td></tr>
+          <tr><td><div class="model-name-cell"><span class="model-dot" style="background:#e03e2d"></span>Claude Sonnet 4-6</div></td><td>✅ success</td><td>57</td><td>532</td><td>$0.00815</td><td>9.3s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="padding:1rem 1.2rem;background:#fef9ec;border-color:#f59e0b">
+    <strong>Observation:</strong> All models reached the correct answer (12:24 PM, 204 miles east of City A). The standout difference is Gemini's 2,750 output tokens vs Haiku's 419 — a 6.5× verbosity gap for identical accuracy. Sonnet's "head-start decomposition" approach is the most readable step-by-step breakdown.
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn" data-model="haiku"  data-target="panel-haiku">Claude Haiku 4-5</button>
+    <button class="tab-btn" data-model="sonnet" data-target="panel-sonnet">Claude Sonnet 4-6</button>
+    <button class="tab-btn" data-model="gemini" data-target="panel-gemini">Gemini 2.5 Flash</button>
+    <button class="tab-btn" data-model="qwen"   data-target="panel-qwen">Qwen2.5 14b</button>
+    <button class="tab-btn" data-model="qcoder" data-target="panel-qcoder">Qwen2.5-Coder 14b</button>
+  </div>
+  <div class="tab-panels">
+
+    <div class="tab-panel" id="panel-haiku">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#f97316"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Haiku 4-5</span>
+          <span class="model-header-meta">anthropic/claude-haiku-4-5 · 57 in / 419 out · 3.96s · $0.00215</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src"># Finding When and Where the Trains Meet
+
+## Set Up the Problem
+
+**Initial conditions:**
+- Train A: starts at City A (position 0) at 9am, speed 60 mph east
+- Train B: starts at City B (position 300 miles east) at 10am, speed 40 mph west
+- They travel toward each other
+
+**Let t = hours after 9am**
+
+## Write Position Equations
+
+**Train A's position:**
+\[x_A = 60t\]
+
+**Train B's position:**
+- Doesn't start until 10am (t = 1)
+- Then travels west (negative direction) at 40 mph
+\[x_B = 300 - 40(t-1) = 300 - 40t + 40 = 340 - 40t\]
+
+(This is only valid for t ≥ 1)
+
+## Solve for When They Meet
+
+Set the positions equal:
+\[60t = 340 - 40t\]
+\[100t = 340\]
+\[t = 3.4 \text{ hours after 9am}\]
+
+## Convert to Time and Location
+
+**Time:** 3.4 hours = 3 hours 24 minutes after 9am
+\[\boxed{12{:}24 \text{ pm}}\]
+
+**Location:**
+\[x = 60(3.4) = \boxed{204 \text{ miles east of City A}}\]
+
+## Verification
+- Train A travels 3.4 hours at 60 mph = 204 miles ✓
+- Train B travels 2.4 hours at 40 mph = 96 miles west from 300 miles = 300 - 96 = 204 miles ✓</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-sonnet">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#e03e2d"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Claude Sonnet 4-6</span>
+          <span class="model-header-meta">anthropic/claude-sonnet-4-6 · 57 in / 532 out · 9.3s · $0.00815</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src"># Train Meeting Point Problem
+
+## Setting Up the Problem
+
+**Train 1** (from City A):
+- Starts at 9:00 AM, travels east at 60 mph
+- Starting position: 0 miles
+
+**Train 2** (from City B):
+- Starts at 10:00 AM, travels west at 40 mph
+- Starting position: 300 miles
+
+---
+
+## Accounting for the Head Start
+
+Train 1 travels **1 hour alone** before Train 2 departs.
+
+By 10:00 AM, Train 1 has already covered:
+\[60 \text{ mph} \times 1 \text{ hr} = \textbf{60 miles}\]
+
+This leaves **300 - 60 = 240 miles** still between the two trains when Train 2 departs.
+
+---
+
+## Solving for Meeting Time
+
+After 10:00 AM, both trains move **toward each other**, so their speeds combine:
+
+\[\text{Combined speed} = 60 + 40 = 100 \text{ mph}\]
+
+Time to close the remaining 240 miles:
+\[t = \frac{240 \text{ miles}}{100 \text{ mph}} = \textbf{2.4 hours}\]
+
+2.4 hours = **2 hours and 24 minutes** after 10:00 AM
+
+\[\boxed{\text{Meeting time: } 12{:}24 \text{ PM}}\]
+
+---
+
+## Solving for Meeting Location
+
+Using Train 1's total travel time from 9:00 AM (3.4 hours total):
+\[\text{Position} = 60 \text{ mph} \times 3.4 \text{ hrs} = \textbf{204 miles east of City A}\]
+
+**Verification with Train 2** (traveled 2.4 hours):
+\[\text{Position} = 300 - (40 \times 2.4) = 300 - 96 = \textbf{204 miles} \checkmark\]
+
+---
+
+## Answer
+
+The trains meet at **12:24 PM**, exactly **204 miles east of City A** (96 miles west of City B).</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-gemini">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#4285f4"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Gemini 2.5 Flash</span>
+          <span class="model-header-meta">gemini/gemini-2.5-flash · 53 in / 2750 out · 11.8s · $0.00689</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">Let's define City A as the origin (0 miles). East will be the positive direction.
+
+**1. Define Variables:**
+- **Train A:** Starting position = 0 miles, Starting time = 9:00 AM, Speed = 60 mph (east)
+- **Train B:** Starting position = 300 miles, Starting time = 10:00 AM, Speed = -40 mph (west)
+
+**2. Set up Position Equations** (let t = hours after 9:00 AM):
+
+- **Train A:** \[P_A(t) = 60t\]
+- **Train B** (starts at t = 1): \[P_B(t) = 300 - 40(t - 1)\]
+
+**3. Find When They Meet:** Set \(P_A(t) = P_B(t)\):
+
+\[60t = 300 - 40(t - 1)\]
+\[60t = 300 - 40t + 40\]
+\[100t = 340\]
+\[t = 3.4 \text{ hours}\]
+
+**4. Meeting Time:** 3.4 hours = 3 hours 24 minutes after 9:00 AM = **12:24 PM**
+
+**5. Meeting Location:** \[P_A(3.4) = 60 \times 3.4 = 204 \text{ miles}\]
+
+**Verification:** \[P_B(3.4) = 300 - 40(3.4 - 1) = 300 - 96 = 204 \text{ miles} \checkmark\]
+
+---
+
+**Summary:** The trains meet at **12:24 PM**, **204 miles east of City A**.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qwen">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#10b981"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5:14b · 84 in / 718 out · 29.1s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">### Step 1: Set up the equations for each train.
+- Train A: Speed = 60 mph, Start Time = 9am
+- Train B: Speed = 40 mph, Start Time = 10am
+
+### Step 2: Calculate the head start of Train A.
+In 1 hour, Train A travels: 60 × 1 = **60 miles**
+
+### Step 3: Remaining distance at 10am.
+300 - 60 = **240 miles** between the trains when Train B departs.
+
+### Step 4: Formulate the equations after 10am.
+Let t = hours after 10am:
+\[60t + 40t = 240\]
+\[100t = 240\]
+
+### Step 5: Solve for t.
+\[t = \frac{240}{100} = 2.4 \text{ hours}\]
+
+### Step 6: Meeting time.
+10:00 am + 2 hours 24 minutes = **12:24 pm**
+
+### Step 7: Meeting point.
+Train A total travel = 3.4 hours: 60 × 3.4 = **204 miles east of City A**
+
+**Final Answer:** They meet at **12:24 pm**, **204 miles east of City A**.</script>
+      <div class="md-content"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-qcoder">
+      <div class="model-header">
+        <div class="model-color-bar" style="background:#8b5cf6"></div>
+        <div class="model-header-info">
+          <span class="model-header-name">Qwen2.5-Coder 14b</span>
+          <span class="model-header-meta">ollama/qwen2.5-coder:14b · 84 in / 553 out · 55.7s · Free</span>
+        </div>
+      </div>
+      <script type="text/x-markdown" class="md-src">### Step 1: Define Variables
+Let t = time in hours after 9am that Train A has been traveling. Train B travels for (t - 1) hours.
+
+### Step 2: Express Distances
+- Train A: 60t miles
+- Train B: 40(t - 1) miles
+
+### Step 3: Set Up the Equation
+\[60t + 40(t - 1) = 300\]
+\[60t + 40t - 40 = 300\]
+\[100t = 340\]
+\[t = 3.4\]
+
+### Step 4: Meeting Time
+9:00 am + 3.4 hours = **12:24 pm**
+
+### Step 5: Meeting Point
+Train A distance: 60 × 3.4 = **204 miles east of City A** (96 miles west of City B)
+
+**Conclusion:** The trains meet at **12:24 pm**, **204 miles east of City A**.</script>
+      <div class="md-content"></div>
+    </div>
+
+  </div>
+
+  <nav class="prompt-nav">
+    <a class="nav-link-btn" href="02-multiplication.html">
+      <span><span class="nav-label">← Previous</span><span class="nav-title">What is 17 × 23?</span></span>
+    </a>
+    <a class="nav-link-btn next" href="04-palindrome.html">
+      <span><span class="nav-label">Next →</span><span class="nav-title">Write is_palindrome()</span></span>
+    </a>
+  </nav>
+
+</main>
+<footer class="site-footer">Phase 1 LLM Comparison · 2026-05-01</footer>
+<script src="../utils.js"></script>
+</body>
+</html>
